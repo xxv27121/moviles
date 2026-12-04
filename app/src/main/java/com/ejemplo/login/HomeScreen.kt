@@ -24,14 +24,14 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.core.content.ContextCompat
 
 
-
+// OptIn acepta explícitamente el uso de APIs experimentales de Material 3.
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun HomeScreen(
-    viewModel: VideojuegoViewModel,
+fun HomeScreen( // Pantalla principal: recibe el ViewModel y una función de cierre de sesión.
+    viewModel: VideojuegoViewModel,  // ViewModel: proporciona datos y operaciones sobre los videojuegos.
     onLogout: () -> Unit
 ) {
-    val context = LocalContext.current
+    val context = LocalContext.current //necesario para permisos, recursos y notificaciones.
 
 // ---------------------------------------------------------
 // PERMISO POST_NOTIFICATIONS
@@ -57,7 +57,7 @@ fun HomeScreen(
                 Manifest.permission.POST_NOTIFICATIONS
             ) == PackageManager.PERMISSION_GRANTED
 
-            if (!granted) {
+            if (!granted) { // ! invierte el Boolean: solo solicitamos el permiso si no está concedido.
                 permissionLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
             }
         }
@@ -81,30 +81,30 @@ fun HomeScreen(
     val userEmail by viewModel.emailUsuario.collectAsState()
     val videojuegos by viewModel.videojuegos.collectAsState()
 
-    Scaffold(
+    Scaffold( // Scaffold organiza la estructura de pantalla: barra superior, contenido y botón flotante.
         topBar = {
             TopAppBar(
                 title = { Text(stringResource(R.string.app_name)) },
-                actions = {
+                actions = { // Al pulsar el icono se modifica el estado y se abre el menú.
                     IconButton(onClick = { menuExpanded = true }) {
                         Icon(
                             imageVector = Icons.Filled.MoreVert,
-                            contentDescription = stringResource(R.string.abrir_menu)
+                            contentDescription = stringResource(R.string.abrir_menu) // Descripción para accesibilidad
                         )
                     }
 
-                    DropdownMenu(
+                    DropdownMenu( // Menú desplegable controlado por menuExpanded.
                         expanded = menuExpanded,
-                        onDismissRequest = { menuExpanded = false }
+                        onDismissRequest = { menuExpanded = false } // Al tocar fuera o cerrar el menú se cambia el estado a false.
                     ) {
-                        DropdownMenuItem(
+                        DropdownMenuItem( // Opción informativa: cierra el menú y abre el diálogo
                             text = { Text(stringResource(R.string.menu_acerca_de)) },
                             onClick = {
                                 menuExpanded = false
                                 showAboutDialog = true
                             }
                         )
-                        DropdownMenuItem(
+                        DropdownMenuItem( // Opción de cerrar sesión
                             text = { Text(stringResource(R.string.menu_cerrar_sesion)) },
                             onClick = {
                                 menuExpanded = false
@@ -115,8 +115,8 @@ fun HomeScreen(
                 }
             )
         },
-        floatingActionButton = {
-            FloatingActionButton(onClick = {
+        floatingActionButton = { // FAB: botón de acción principal para añadir un videojuego.
+            FloatingActionButton(onClick = { //abrimos formulario de creacion
                 videojuegoEditando = null
                 showFormDialog = true
             }) {
@@ -126,12 +126,12 @@ fun HomeScreen(
                 )
             }
         }
-    ) { innerPadding ->
-        Column(
+    ) { innerPadding -> // innerPadding contiene los espacios reservados por Scaffold para evitar solapamientos.
+        Column( // Column coloca sus hijos verticalmente; Row lo hace horizontalmente.
             modifier = Modifier
                 .fillMaxSize()
                 .padding(innerPadding)
-                .padding(horizontal = 16.dp)
+                .padding(horizontal = 16.dp) // Margen interior horizontal de 16 dp.
         ) {
             // --- Cabecera con el email ---
             Text(
@@ -152,8 +152,8 @@ fun HomeScreen(
             )
 
             // --- Lista o mensaje vacío ---
-            if (videojuegos.isEmpty()) {
-                Box(
+            if (videojuegos.isEmpty()) { // Si la colección está vacía, se muestra un mensaje en vez de una lista.
+                Box( // Box permite colocar contenido centrado mediante contentAlignment.
                     modifier = Modifier.fillMaxSize(),
                     contentAlignment = Alignment.Center
                 ) {
@@ -164,12 +164,12 @@ fun HomeScreen(
                     )
                 }
             } else {
-                LazyColumn(
+                LazyColumn( // LazyColumn es desplazable y compone elementos según se necesitan.
                     modifier = Modifier.fillMaxSize(),
-                    verticalArrangement = Arrangement.spacedBy(8.dp),
+                    verticalArrangement = Arrangement.spacedBy(8.dp), // Separación vertical de 8 dp
                     contentPadding = PaddingValues(bottom = 88.dp)
                 ) {
-                    items(videojuegos, key = { it.id }) { videojuego ->
+                    items(videojuegos, key = { it.id }) { videojuego -> // key identifica cada fila mediante su id
                         VideojuegoItem(
                             videojuego = videojuego,
                             onClick = {
